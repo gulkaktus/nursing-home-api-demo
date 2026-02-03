@@ -1,19 +1,19 @@
 using FluentValidation;
 
-public class NewsScoreInputValidator : AbstractValidator<NewsScoreInput>
+public class NewsScoreInputValidator : AbstractValidator<NewsScoreInputDto>
 {
-    public NewsScoreInputValidator(IValidator<Measurement> measurementValidator)
+    public NewsScoreInputValidator(IValidator<MeasurementDto> measurementValidator)
     {
         RuleFor(x => x)
             .Must(x => x.Measurements.Count == 3 && HasAllRequiredTypes(x.Measurements))
-            .WithMessage("NEWS score input must contain one of each type: TEMP, HR and RR");
+            .WithMessage("NEWS score input must contain exactly one measurement of each type: TEMP, HR and RR");
 
         RuleForEach(x => x.Measurements)
             .SetValidator(measurementValidator);
                 
     }
 
-    private bool HasAllRequiredTypes(List<Measurement> measurements)
+    private bool HasAllRequiredTypes(List<MeasurementDto> measurements)
     {
         List<MeasurementType> requiredTypes =
             [

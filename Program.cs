@@ -1,5 +1,3 @@
-using FluentValidation;
-
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -14,12 +12,12 @@ var app = builder.Build();
 app.MapPost("/news", GetNewsScore);
 
 
-static async Task<IResult> GetNewsScore(NewsScoreInput input)
+static async Task<IResult> GetNewsScore(NewsScoreInputDto inputDto)
 {
     var measurementValidator = new MeasurementValidator();
     var inputValidator = new NewsScoreInputValidator(measurementValidator);
 
-    var result = inputValidator.Validate(input);
+    var result = inputValidator.Validate(inputDto);
     if (!result.IsValid)
     {
         var errors = result.Errors
@@ -29,8 +27,9 @@ static async Task<IResult> GetNewsScore(NewsScoreInput input)
         return Results.ValidationProblem(errors);
     }
 
+    var newsScore = NewsScoreInput.FromDto(inputDto).GetScore();
 
-    return TypedResults.Ok(input.CalculateScore());
+    return TypedResults.Ok(new NewsScoreDto(newsScore));
 }
 
 app.Run();
