@@ -1,25 +1,25 @@
 using FluentValidation;
 
-public class NewsScoreInputValidator : AbstractValidator<NewsScoreInput>
+public class NewsScoreInputDtoValidator : AbstractValidator<NewsScoreInputDto>
 {
-    public NewsScoreInputValidator(IValidator<Measurement> measurementValidator)
+    public NewsScoreInputDtoValidator(IValidator<MeasurementDto> measurementValidator)
     {
         RuleFor(x => x)
             .Must(x => x.Measurements.Count == 3 && HasAllRequiredTypes(x.Measurements))
-            .WithMessage("NEWS score input must contain one of each type: TEMP, HR and RR");
+            .WithMessage("NEWS score input must contain exactly one measurement of each type: TEMP, HR and RR");
 
         RuleForEach(x => x.Measurements)
             .SetValidator(measurementValidator);
                 
     }
 
-    private bool HasAllRequiredTypes(List<Measurement> measurements)
+    private bool HasAllRequiredTypes(List<MeasurementDto> measurements)
     {
         List<MeasurementType> requiredTypes =
             [
-                MeasurementType.TEMP, 
-                MeasurementType.HR, 
-                MeasurementType.RR
+                MeasurementType.Temp, 
+                MeasurementType.Hr, 
+                MeasurementType.Rr
             ];
 
         var types = measurements.Select(x => x.Type);

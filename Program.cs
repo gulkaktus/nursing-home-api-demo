@@ -8,18 +8,12 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     );
 });
 
-
 var app = builder.Build();
-
 app.MapPost("/news", GetNewsScore);
 
-
-static async Task<IResult> GetNewsScore(NewsScoreInput input)
+static IResult GetNewsScore(NewsScoreInputDto inputDto, IValidator<NewsScoreInputDto> inputValidator)
 {
-    var measurementValidator = new MeasurementValidator();
-    var inputValidator = new NewsScoreInputValidator(measurementValidator);
-
-    var result = inputValidator.Validate(input);
+    var result = inputValidator.Validate(inputDto);
     if (!result.IsValid)
     {
         var errors = result.Errors
@@ -29,8 +23,19 @@ static async Task<IResult> GetNewsScore(NewsScoreInput input)
         return Results.ValidationProblem(errors);
     }
 
-
-    return TypedResults.Ok(input.CalculateScore());
+    try
+    {
+        var newsScore = NewsScoreInput.FromDto(inputDto).GetScore();
+        return TypedResults.Ok(new NewsScoreDto(newsScore));
+    } 
+    catch (ArgumentException ex)
+    {
+        return Results.Problem(
+            detail: ex.Message,
+            statusCode: 400,
+            title: "Invalid input"
+        );
+    }    
 }
 
 app.Run();
