@@ -1,12 +1,16 @@
 using FluentValidation;
+using NursingHomeApi.Models;
+using NursingHomeApi.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(
-        new System.Text.Json.Serialization.JsonStringEnumConverter()
+        new System.Text.Json.Serialization.JsonStringEnumConverter(allowIntegerValues: false)
     );
 });
+builder.Services.AddScoped<IValidator<MeasurementDto>, MeasurementDtoValidator>();
+builder.Services.AddScoped<IValidator<NewsScoreInputDto>, NewsScoreInputDtoValidator>();
 
 var app = builder.Build();
 app.MapPost("/news", GetNewsScore);
@@ -27,7 +31,7 @@ static IResult GetNewsScore(NewsScoreInputDto inputDto, IValidator<NewsScoreInpu
     {
         var newsScore = NewsScoreInput.FromDto(inputDto).GetScore();
         return TypedResults.Ok(new NewsScoreDto(newsScore));
-    } 
+    }
     catch (ArgumentException ex)
     {
         return Results.Problem(
@@ -35,7 +39,7 @@ static IResult GetNewsScore(NewsScoreInputDto inputDto, IValidator<NewsScoreInpu
             statusCode: 400,
             title: "Invalid input"
         );
-    }    
+    }
 }
 
 app.Run();
